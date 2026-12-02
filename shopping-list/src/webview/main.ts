@@ -1,5 +1,5 @@
 import type { FreeHandRef, FromWebview, ToWebview, ViewState } from '../protocol';
-import { displayCategories, recipeRows } from '../view-model';
+import { displayCategories, recipeRows, sourcesTooltip } from '../view-model';
 
 declare function acquireVsCodeApi(): { postMessage(message: FromWebview): void };
 
@@ -276,6 +276,8 @@ function renderResult(state: ViewState): HTMLElement[] {
             if (isChecked) { classes.push('checked'); }
             if (highlighted.has(item.name.toLowerCase())) { classes.push('just-added'); }
             const label = element('label', classes.join(' '));
+            const from = sourcesTooltip(item);
+            if (from) { label.title = from; }
             const box = element('input');
             box.type = 'checkbox';
             box.checked = isChecked;

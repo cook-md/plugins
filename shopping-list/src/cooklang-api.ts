@@ -9,6 +9,11 @@ export interface ShoppingListItem {
     name: string;
     /** Pre-formatted quantities, e.g. "500 g, 2 cups". */
     quantities: string;
+    /**
+     * Workspace-relative paths of the recipes the item comes from. Absent for
+     * free-hand-only items and on editors that predate it.
+     */
+    sources?: string[];
 }
 
 export interface ShoppingListCategory {
