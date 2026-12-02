@@ -1,4 +1,4 @@
-import type { ShoppingListCategory, ShoppingListEntry, ShoppingListResult } from './cooklang-api';
+import type { ShoppingListCategory, ShoppingListEntry, ShoppingListItem, ShoppingListResult } from './cooklang-api';
 import type { FreeHandRef } from './shopping-list-store';
 
 export interface RecipeRow {
@@ -12,6 +12,15 @@ export interface RecipeRow {
 export function displayNameFromPath(path: string): string {
     const base = path.split('/').pop() ?? path;
     return base.replace(/\.(cook|menu)$/i, '');
+}
+
+/** Hover text naming the recipes an item comes from, as the recipe rows name them. */
+export function sourcesTooltip(item: ShoppingListItem): string | undefined {
+    const names = [...new Set((item.sources ?? []).map(displayNameFromPath))];
+    if (names.length === 0) {
+        return undefined;
+    }
+    return names.length === 1 ? `From ${names[0]}` : `From:\n${names.join('\n')}`;
 }
 
 /** One row per top-level recipe; `index` points into the full item list, free-hand lines included. */

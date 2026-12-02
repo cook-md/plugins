@@ -1,7 +1,23 @@
 import * as assert from 'assert';
-import { displayCategories, displayNameFromPath, freeHandRows, recipeRows } from './view-model';
+import { displayCategories, displayNameFromPath, freeHandRows, recipeRows, sourcesTooltip } from './view-model';
 
 describe('view model', () => {
+    it('names the recipe an item comes from', () => {
+        assert.strictEqual(sourcesTooltip({ name: 'dill', quantities: '5 tbsp', sources: ['Dinner/Salmon.cook'] }), 'From Salmon');
+    });
+
+    it('lists several recipes one per line, each name once', () => {
+        assert.strictEqual(
+            sourcesTooltip({ name: 'garlic', quantities: '4 cloves', sources: ['Dinner/Pasta.cook', 'Soup.cook', 'Lunch/Soup.cook'] }),
+            'From:\nPasta\nSoup',
+        );
+    });
+
+    it('has no tooltip without sources (free-hand lines, older editors)', () => {
+        assert.strictEqual(sourcesTooltip({ name: 'bread', quantities: '' }), undefined);
+        assert.strictEqual(sourcesTooltip({ name: 'bread', quantities: '', sources: [] }), undefined);
+    });
+
     it('names entries after the file, without extension or folders', () => {
         assert.strictEqual(displayNameFromPath('Dinner/Carbonara.cook'), 'Carbonara');
         assert.strictEqual(displayNameFromPath('Plans/Week.MENU'), 'Week');
