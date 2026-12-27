@@ -1,0 +1,130 @@
+{
+  "name": "gutcheck",
+  "displayName": "Gut Check",
+  "description": "Fibre, plant variety and fermented foods in your recipes and meal plans, with the research behind each. Needs a Cook Basic or Pro plan.",
+  "version": "0.1.0",
+  "publisher": "cooklang",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cook-md/plugins.git",
+    "directory": "gut-check"
+  },
+  "keywords": [
+    "cooklang",
+    "nutrition",
+    "fibre",
+    "fiber",
+    "plants",
+    "fermented",
+    "meal plan",
+    "recipes"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "cooklang.gutcheck.provideBadge",
+        "title": "Gut Check",
+        "category": "Gut Check"
+      },
+      {
+        "command": "cooklang.gutcheck.openReport",
+        "title": "Gut Check Report",
+        "category": "Gut Check",
+        "icon": {
+          "light": "media/gut-light.svg",
+          "dark": "media/gut-dark.svg"
+        }
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "cooklang.gutcheck.provideBadge",
+          "when": "false"
+        },
+        {
+          "command": "cooklang.gutcheck.openReport",
+          "when": "resourceExtname =~ /^\\.(cook|menu)$/i"
+        }
+      ],
+      "cooklang/recipePreview/badge": [
+        {
+          "command": "cooklang.gutcheck.provideBadge"
+        }
+      ],
+      "cooklang/menuPreview/badge": [
+        {
+          "command": "cooklang.gutcheck.provideBadge"
+        }
+      ],
+      "cooklang/recipePreview/toolbar": [
+        {
+          "command": "cooklang.gutcheck.openReport",
+          "group": "navigation@21"
+        }
+      ],
+      "cooklang/menuPreview/toolbar": [
+        {
+          "command": "cooklang.gutcheck.openReport",
+          "group": "navigation@21"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "cooklang.gutcheck.openReport",
+          "when": "resourceExtname =~ /^\\.(cook|menu)$/i",
+          "group": "navigation@21"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Gut Check",
+      "properties": {
+        "gutCheck.fibreTarget": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 100,
+          "order": 1,
+          "description": "Fibre target in grams a day. 25 is the European Food Safety Authority's adequate intake for adults."
+        },
+        "gutCheck.showWhenLocked": {
+          "type": "boolean",
+          "default": true,
+          "order": 2,
+          "description": "Show a greyed Gut Check pill with an upgrade hint when your plan doesn't include nutrition data."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "test": "tsc -p . && mocha \"out/**/*.spec.js\"",
+    "deploy": "npm run compile && node ./scripts/deploy.js",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies",
+    "publish:marketplace": "ovsx publish --packagePath gutcheck-$npm_package_version.vsix -r https://plugins.cook.md"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^22.20.4",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^4.0.0",
+    "mocha": "^12.0.2",
+    "ovsx": "^1.0.0",
+    "typescript": "~7.0.2"
+  }
+}

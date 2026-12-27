@@ -7,6 +7,7 @@ updates:
   - package-ecosystem: npm
     directories:
       - /allergens
+      - /gut-check
       - /meal-journal
       - /nutriscore
       - /pantry
