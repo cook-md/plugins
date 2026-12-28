@@ -12,7 +12,8 @@ Hover the pill for protein, carbs, fat, fiber, sugar and saturated fat in grams,
 
 - **Recipes** use their `servings:` (or `serves:` / `yield:`) frontmatter. Scaling the preview does not change per-serving figures. Without servings the pill shows the whole recipe and ends with `· whole`.
 - **Meal plans** (`.menu`) are divided by the people in the menu's `servings:` frontmatter (default 1) and the days, one per `= Day … =` section (default 1). The pill ends with `/day`. These are the same conventions as Core Vitals.
-- `Macros ?` (amber) means the figures would mislead: fewer than 70 % of the ingredients matched the nutrition database, a recipe referenced by the plan was not found, or the nutrition service did not answer. The hover says which.
+- A plan that asks for a recipe by servings (`@./Soup{2%servings}`) needs `servings:` in that recipe. Without it each serving counts as the whole recipe, so the pill reads `Macros ?` and the hover names the recipes. This check needs Cook Editor 0.1.0-alpha.66 or newer.
+- `Macros ?` (amber) means the figures would mislead: fewer than 70 % of the ingredients matched the nutrition database, a recipe referenced by the plan was not found or has no `servings:`, or the nutrition service did not answer. The hover says which.
 
 Macros are not good or bad, so the pill is never coloured by them. For targets and verdicts, use Core Vitals.
 

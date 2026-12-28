@@ -7,7 +7,7 @@ function verdict(overrides: Partial<Verdict>): Verdict {
         kind: 'plan', days: 2, people: 2, standard: 'fda', met: 14, counted: 17,
         below: [{ label: 'Iron', kind: 'min', percent: 54.4, lo: 0, hi: 0 }, { label: 'Fiber', kind: 'min', percent: 71, lo: 0, hi: 0 }],
         over: [{ label: 'Sodium', kind: 'max', percent: 132, lo: 0, hi: 0 }],
-        skipped: [], matched: 18, total: 20, unmatched: ['saffron', 'ghee'], missingRecipes: [], confidence: 'High',
+        skipped: [], matched: 18, total: 20, unmatched: ['saffron', 'ghee'], missingRecipes: [], noServings: [], confidence: 'High',
         mealsPerDay: 3, servingsKnown: true,
         ...overrides,
     };
@@ -45,10 +45,17 @@ describe('hoverMarkdown', () => {
         const unmatched = hoverMarkdown(verdict({ withheld: 'unmatched', matched: 9 }));
         assert.ok(unmatched.startsWith('**Core Vitals** · not enough data\n\n2 days · 2 people · FDA daily values\n\nOnly 9 of 20 ingredients matched'), unmatched);
         assert.ok(!unmatched.includes('Below target'));
-        assert.ok(hoverMarkdown(verdict({ withheld: 'missingRecipes', missingRecipes: ['Pesto', 'Rice bowl'] })).includes('Missing recipes: Pesto, Rice bowl'));
+        assert.ok(hoverMarkdown(verdict({ withheld: 'missingRecipes', missingRecipes: ['Pesto', 'Rice bowl'], noServings: [] })).includes('Missing recipes: Pesto, Rice bowl'));
         assert.ok(hoverMarkdown(verdict({ withheld: 'noData' })).includes('This plan has no recipes'));
         assert.ok(hoverMarkdown(verdict({ withheld: 'noData', kind: 'recipe' })).includes('This recipe has no ingredients'));
         assert.ok(hoverMarkdown(verdict({ withheld: 'noChecks' })).includes('No daily values for the chosen checks'));
+    });
+
+    it('names the plan recipes without servings and says how to fix them', () => {
+        const markdown = hoverMarkdown(verdict({ withheld: 'noServings', noServings: ['Soup [x]'] }));
+        assert.ok(markdown.startsWith('**Core Vitals** · not known\n\n2 days · 2 people'), markdown);
+        assert.ok(markdown.includes('These recipes have no `servings:`, so each serving counts as the whole recipe: Soup \\[x\\]. Add `servings:` to them.'), markdown);
+        assert.ok(!markdown.includes('Below target'));
     });
 
     it('escapes names and stays under the hover limit', () => {

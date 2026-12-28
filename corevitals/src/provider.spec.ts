@@ -12,7 +12,7 @@ const SETTINGS: CoreVitalsSettings = {
 const OUTPUT: VitalsOutput = {
     kind: 'plan', days: 2, people: 2, standard: 'fda', tol: 20,
     rows: [{ key: 'kcal', label: 'Energy', kind: 'energy', unit: 'kcal', actual: 3800, target: 4000, lo: 0, hi: 0, percent: 95, ok: true, skipped: false }],
-    matched: 18, total: 20, unmatched: [], missingRecipes: [], confidence: 'confirmed',
+    matched: 18, total: 20, unmatched: [], missingRecipes: [], noServings: [], confidence: 'confirmed',
 };
 
 class Fixture {

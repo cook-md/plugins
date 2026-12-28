@@ -91,7 +91,7 @@ describe('MacrosBadgeProvider', () => {
 
     it('renders a menu at scale 1 and divides by people × days', async () => {
         const fixture = new Fixture();
-        fixture.results = [{ ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(14), days: 7, people: 2, missingRecipes: [] }) }];
+        fixture.results = [{ ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(14), days: 7, people: 2, missingRecipes: [], noServings: [] }) }];
         const badge = await fixture.provider().provide(MENU);
         assert.strictEqual(badge?.text, '152P 208C 56F /day');
         assert.ok(badge?.tooltipMarkdown.includes('Per person per day (2 people × 7 days)'));
@@ -100,7 +100,7 @@ describe('MacrosBadgeProvider', () => {
 
     it('divides a menu by fractional people × days', async () => {
         const fixture = new Fixture();
-        fixture.results = [{ ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(5), days: 2, people: 2.5, missingRecipes: [] }) }];
+        fixture.results = [{ ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(5), days: 2, people: 2.5, missingRecipes: [], noServings: [] }) }];
         const badge = await fixture.provider().provide(MENU);
         // 5 × (152P 208C 56F) / (2.5 × 2) = 152P 208C 56F
         assert.strictEqual(badge?.text, '152P 208C 56F /day');
@@ -164,7 +164,7 @@ describe('MacrosBadgeProvider', () => {
 
     it('rejects a plan payload for a recipe', async () => {
         const fixture = new Fixture();
-        fixture.results = [{ ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(), days: 1, people: 1, missingRecipes: [] }) }];
+        fixture.results = [{ ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(), days: 1, people: 1, missingRecipes: [], noServings: [] }) }];
         assert.strictEqual(await fixture.provider().provide(RECIPE), undefined);
     });
 
@@ -213,7 +213,7 @@ describe('MacrosBadgeProvider', () => {
 
     it('does not cache menus or failures', async () => {
         const fixture = new Fixture();
-        const plan: PluginReportResult = { ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(), days: 1, people: 1, missingRecipes: [] }) };
+        const plan: PluginReportResult = { ok: true, output: JSON.stringify({ kind: 'plan', aggregate: aggregate(), days: 1, people: 1, missingRecipes: [], noServings: [] }) };
         fixture.results = [plan, plan, { ok: false, reason: 'network', message: 'offline' }];
         const provider = fixture.provider();
         await provider.provide(MENU);

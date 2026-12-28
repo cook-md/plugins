@@ -50,6 +50,8 @@ export interface PlanOutput {
     people: number;
     /** Recipe references the engine could not expand; their ingredients are missing from the totals. */
     missingRecipes: string[];
+    /** Recipes asked for by servings that have no `servings:`: the engine counts the whole recipe for each serving. Empty on older editors. */
+    noServings: string[];
 }
 
 export type MacrosOutput = RecipeOutput | PlanOutput;
@@ -85,7 +87,8 @@ export const MACROS_TEMPLATE = [
     '{%- set dns = namespace(n=0) -%}{%- for d in plan.days -%}{%- if (d.date is defined and d.date) or (d.name is defined and d.name and "day" in (d.name | lower)) -%}{%- set dns.n = dns.n + 1 -%}{%- endif -%}{%- endfor -%}',
     '{%- set days = dns.n if dns.n > 0 else ((plan.days | length) if (plan.days | length) > 0 else 1) -%}',
     '{%- set people = plan.servings if (plan.servings is defined and plan.servings is not none and plan.servings is number and plan.servings >= 1) else 1 -%}',
-    '{{ {"kind": "plan", "aggregate": agg, "days": days, "people": people, "missingRecipes": (plan.missing_recipes | map(attribute="name") | list)} | tojson }}',
+    '{%- set no_servings = plan.recipes_without_servings if plan.recipes_without_servings is defined else [] -%}',
+    '{{ {"kind": "plan", "aggregate": agg, "days": days, "people": people, "missingRecipes": (plan.missing_recipes | map(attribute="name") | list), "noServings": no_servings} | tojson }}',
     '{%- else -%}',
     '{%- set agg = aggregate_nutrition(ingredients) -%}',
     '{{ {"kind": "recipe", "aggregate": agg} | tojson }}',
@@ -161,9 +164,10 @@ export function parseMacrosOutput(output: string): MacrosOutput | undefined {
     if (data.kind === 'recipe') {
         return { kind: 'recipe', aggregate };
     }
-    if (data.kind !== 'plan' || !isDayCount(data.days) || !isPeopleCount(data.people) || !Array.isArray(data.missingRecipes)) {
+    if (data.kind !== 'plan' || !isDayCount(data.days) || !isPeopleCount(data.people) || !Array.isArray(data.missingRecipes) || !Array.isArray(data.noServings)) {
         return undefined;
     }
     const missingRecipes = data.missingRecipes.filter((name): name is string => typeof name === 'string');
-    return { kind: 'plan', aggregate, days: data.days, people: data.people, missingRecipes };
+    const noServings = data.noServings.filter((name): name is string => typeof name === 'string');
+    return { kind: 'plan', aggregate, days: data.days, people: data.people, missingRecipes, noServings };
 }
