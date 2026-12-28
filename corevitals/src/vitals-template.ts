@@ -42,6 +42,8 @@ export interface VitalsOutput {
     total: number;
     unmatched: string[];
     missingRecipes: string[];
+    /** Recipes asked for by servings that have no `servings:`: the engine counts the whole recipe for each serving. Empty on older editors. */
+    noServings: string[];
     /** The service's `confidence_weighted` (`confirmed` / `partial` / `estimated`), or `''`. */
     confidence: string;
 }
@@ -126,11 +128,12 @@ const COMPUTE = `
 {%- set matched = (agg["items"] | length) - (ph.names | length) -%}
 {%- set total = matched + (unmatched | length) -%}
 {%- set missing = (plan.missing_recipes | map(attribute="name") | list) if is_plan else [] -%}
-{%- set withheld = total == 0 or (matched / total) < 0.7 or (missing | length) > 0 or ns.counted == 0 -%}
+{%- set no_servings = plan.recipes_without_servings if (is_plan and plan.recipes_without_servings is defined) else [] -%}
+{%- set withheld = total == 0 or (matched / total) < 0.7 or (missing | length) > 0 or (no_servings | length) > 0 or ns.counted == 0 -%}
 `;
 
 const JSON_OUTPUT = `
-{{ {"kind": "plan" if is_plan else "recipe", "days": days, "people": people, "standard": spec.standard, "tol": spec.tol, "rows": ns.rows, "matched": matched, "total": total, "unmatched": unmatched, "missingRecipes": missing, "confidence": totals.confidence_weighted} | tojson }}
+{{ {"kind": "plan" if is_plan else "recipe", "days": days, "people": people, "standard": spec.standard, "tol": spec.tol, "rows": ns.rows, "matched": matched, "total": total, "unmatched": unmatched, "missingRecipes": missing, "noServings": no_servings, "confidence": totals.confidence_weighted} | tojson }}
 `;
 
 /**
@@ -170,9 +173,10 @@ const HTML_OUTPUT = `
 <div class="notice"><strong>Verdict withheld.</strong>
 {%- if total == 0 %} No ingredients could be evaluated.
 {%- elif (missing | length) > 0 %} {{ missing | length }} referenced recipe{{ "s" if (missing | length) != 1 else "" }} could not be found, so the totals undercount.
+{%- elif (no_servings | length) > 0 %} These recipes have no <code>servings:</code>, so each serving counts as the whole recipe: {% for name in no_servings %}{{ name | escape }}{{ ", " if not loop.last else "" }}{% endfor %}. Add <code>servings:</code> to them.
 {%- elif ns.counted == 0 %} No check has a daily value in this standard.
 {%- else %} Only {{ matched }} of {{ total }} ingredients matched the nutrition database.{% endif %}
- The figures below are shown for reference.</div>
+ The figures below are {{ "too high" if (no_servings | length) > 0 and (missing | length) == 0 and total > 0 else "shown for reference" }}.</div>
 {%- endif %}
 <div class="tiles">
 {%- if not withheld %}
@@ -365,12 +369,13 @@ export function parseVitalsOutput(output: string): VitalsOutput | undefined {
     }
     const unmatched = stringList(data.unmatched);
     const missingRecipes = stringList(data.missingRecipes);
-    if (!unmatched || !missingRecipes) {
+    const noServings = stringList(data.noServings);
+    if (!unmatched || !missingRecipes || !noServings) {
         return undefined;
     }
     return {
         kind: data.kind, days: data.days, people: data.people, standard: data.standard as Standard, tol: data.tol, rows,
-        matched: data.matched, total: data.total, unmatched, missingRecipes,
+        matched: data.matched, total: data.total, unmatched, missingRecipes, noServings,
         confidence: typeof data.confidence === 'string' ? data.confidence : '',
     };
 }

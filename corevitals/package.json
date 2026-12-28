@@ -2,7 +2,7 @@
   "name": "corevitals",
   "displayName": "Core Vitals",
   "description": "Checks a meal plan or recipe against daily nutrient targets: a Vitals badge on previews and a full report with charts. Needs a Basic or Pro plan.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "cooklang",
   "icon": "media/icon.png",
   "license": "MIT",

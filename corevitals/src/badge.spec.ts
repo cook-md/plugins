@@ -6,7 +6,7 @@ import { Verdict } from './verdict';
 function verdict(overrides: Partial<Verdict>): Verdict {
     return {
         kind: 'plan', days: 2, people: 2, standard: 'fda', met: 14, counted: 17, below: [], over: [], skipped: [],
-        matched: 18, total: 20, unmatched: [], missingRecipes: [], confidence: 'High', mealsPerDay: 3, servingsKnown: true,
+        matched: 18, total: 20, unmatched: [], missingRecipes: [], noServings: [], confidence: 'High', mealsPerDay: 3, servingsKnown: true,
         ...overrides,
     };
 }

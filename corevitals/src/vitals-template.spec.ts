@@ -11,7 +11,7 @@ const SETTINGS: CoreVitalsSettings = {
 const ROW = { key: 'iron_mg', label: 'Iron', kind: 'min', unit: 'mg', actual: 9.7, target: 18, lo: 0, hi: 0, percent: 54, ok: false, skipped: false };
 const OUTPUT: VitalsOutput = {
     kind: 'plan', days: 2, people: 2, standard: 'fda', tol: 20, rows: [ROW as VitalsOutput['rows'][number]],
-    matched: 18, total: 20, unmatched: ['saffron', 'ghee'], missingRecipes: [], confidence: 'partial',
+    matched: 18, total: 20, unmatched: ['saffron', 'ghee'], missingRecipes: [], noServings: [], confidence: 'partial',
 };
 
 describe('buildTemplate', () => {
@@ -115,7 +115,7 @@ describe('parseVitalsOutput', () => {
     });
 
     it('drops non-string names from unmatched and missingRecipes', () => {
-        const parsed = parseVitalsOutput(JSON.stringify({ ...OUTPUT, unmatched: ['a', 1], missingRecipes: [{ name: 'x' }, 'Pesto'] }));
+        const parsed = parseVitalsOutput(JSON.stringify({ ...OUTPUT, unmatched: ['a', 1], missingRecipes: [{ name: 'x' }, 'Pesto'], noServings: [] }));
         assert.ok(parsed);
         assert.deepStrictEqual(parsed.unmatched, ['a']);
         assert.deepStrictEqual(parsed.missingRecipes, ['Pesto']);

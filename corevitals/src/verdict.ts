@@ -2,8 +2,8 @@ import { CheckKind } from './check-spec';
 import { Standard } from './settings';
 import { VitalsOutput, VitalsRow } from './vitals-template';
 
-/** Why no verdict is shown: nothing evaluated, a referenced recipe missing, too few ingredients matched, or no check had a daily value. */
-export type WithheldReason = 'noData' | 'unmatched' | 'missingRecipes' | 'noChecks';
+/** Why no verdict is shown: nothing evaluated, a referenced recipe missing or without servings, too few ingredients matched, or no check had a daily value. */
+export type WithheldReason = 'noData' | 'unmatched' | 'missingRecipes' | 'noServings' | 'noChecks';
 /** The service's weighted confidence, bucketed. */
 export type ConfidenceLevel = 'High' | 'Medium' | 'Low';
 
@@ -48,6 +48,8 @@ export interface Verdict {
     total: number;
     unmatched: string[];
     missingRecipes: string[];
+    /** Plan recipes asked for by servings that have no `servings:`. */
+    noServings: string[];
     confidence: ConfidenceLevel;
 }
 
@@ -91,6 +93,8 @@ export function evaluate(output: VitalsOutput, context: VerdictContext): Verdict
         withheld = 'noData';
     } else if (output.missingRecipes.length > 0) {
         withheld = 'missingRecipes';
+    } else if (output.noServings.length > 0) {
+        withheld = 'noServings';
     } else if (output.matched / output.total < MIN_MATCHED_SHARE) {
         withheld = 'unmatched';
     } else if (counted.length === 0) {
@@ -113,6 +117,7 @@ export function evaluate(output: VitalsOutput, context: VerdictContext): Verdict
         total: output.total,
         unmatched: output.unmatched,
         missingRecipes: output.missingRecipes,
+        noServings: output.noServings,
         confidence: confidenceLevel(output.confidence),
     };
 }

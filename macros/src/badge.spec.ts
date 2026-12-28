@@ -44,7 +44,7 @@ describe('pillText', () => {
 describe('badgeFor', () => {
     const ok: MacrosResult = {
         portion: { kind: 'serving', servings: 4 }, figures: SERVING, shares: { protein: 31, carb: 43, fat: 26 },
-        match: { matched: 4, total: 4, unmatched: [] }, missingRecipes: [],
+        match: { matched: 4, total: 4, unmatched: [] }, missingRecipes: [], noServings: [],
     };
 
     it('is a neutral pill with the hover', () => {
@@ -52,7 +52,7 @@ describe('badgeFor', () => {
     });
 
     it('is a warning Macros ? when withheld', () => {
-        const withheld: MacrosResult = { portion: ok.portion, withheld: 'unmatched', match: { matched: 1, total: 4, unmatched: ['a', 'b', 'c'] }, missingRecipes: [] };
+        const withheld: MacrosResult = { portion: ok.portion, withheld: 'unmatched', match: { matched: 1, total: 4, unmatched: ['a', 'b', 'c'] }, missingRecipes: [], noServings: [] };
         const badge = badgeFor(withheld, true);
         assert.deepStrictEqual({ text: badge.text, tone: badge.tone }, { text: 'Macros ?', tone: 'warning' });
         assert.ok(badge.tooltipMarkdown.includes('Not matched: a, b, c'));

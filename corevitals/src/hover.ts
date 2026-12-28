@@ -58,6 +58,7 @@ function withheldLine(verdict: Verdict, reason: WithheldReason): string {
     switch (reason) {
         case 'unmatched': return `Only ${verdict.matched} of ${verdict.total} ingredients matched the nutrition database.`;
         case 'missingRecipes': return `Missing recipes: ${formatNames(verdict.missingRecipes)}`;
+        case 'noServings': return `These recipes have no \`servings:\`, so each serving counts as the whole recipe: ${formatNames(verdict.noServings)}. Add \`servings:\` to them.`;
         case 'noData': return verdict.kind === 'plan' ? 'This plan has no recipes that could be evaluated.' : 'This recipe has no ingredients that could be evaluated.';
         case 'noChecks': return 'No daily values for the chosen checks in this standard.';
         default: {
@@ -75,7 +76,7 @@ function withheldLine(verdict: Verdict, reason: WithheldReason): string {
 export function hoverMarkdown(verdict: Verdict): string {
     const blocks: string[] = [];
     if (verdict.withheld) {
-        blocks.push('**Core Vitals** · not enough data', periodLine(verdict), withheldLine(verdict, verdict.withheld));
+        blocks.push(verdict.withheld === 'noServings' ? '**Core Vitals** · not known' : '**Core Vitals** · not enough data', periodLine(verdict), withheldLine(verdict, verdict.withheld));
     } else {
         blocks.push(`**Core Vitals** · ${verdict.met} of ${verdict.counted} targets met`, periodLine(verdict));
         if (verdict.below.length > 0) {

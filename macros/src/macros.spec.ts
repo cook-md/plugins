@@ -79,7 +79,7 @@ describe('computeMacros', () => {
     it('divides a plan by people × days, whatever the basis', () => {
         // A week for two: 14 × the daily intake.
         const week = aggregate(times({ kcal: 2400, protein_g: 150, fat_g: 80, carb_g: 250, fiber_g: 30, sugar_g: 50, sat_fat_g: 25 }, 14), 30000);
-        const plan: MacrosOutput = { kind: 'plan', aggregate: week, days: 7, people: 2, missingRecipes: [] };
+        const plan: MacrosOutput = { kind: 'plan', aggregate: week, days: 7, people: 2, missingRecipes: [], noServings: [] };
         const result = computeMacros(plan, { basis: '100g', servings: 4, scale: 3 });
         assert.deepStrictEqual(result.portion, { kind: 'day', people: 2, days: 7 });
         assert.deepStrictEqual(result.figures, { kcal: 2400, protein_g: 150, fat_g: 80, carb_g: 250, fiber_g: 30, sugar_g: 50, sat_fat_g: 25 });
@@ -93,7 +93,7 @@ describe('computeMacros', () => {
     });
 
     it('withholds figures for a plan with a missing recipe', () => {
-        const plan: MacrosOutput = { kind: 'plan', aggregate: aggregate(), days: 1, people: 1, missingRecipes: ['Curry'] };
+        const plan: MacrosOutput = { kind: 'plan', aggregate: aggregate(), days: 1, people: 1, missingRecipes: ['Curry'], noServings: [] };
         const result = computeMacros(plan, { basis: 'serving', servings: undefined, scale: 1 });
         assert.strictEqual(result.withheld, 'missingRecipes');
         assert.deepStrictEqual(result.missingRecipes, ['Curry']);
@@ -101,8 +101,17 @@ describe('computeMacros', () => {
 
     it('names the missing recipes even when no ingredient could be evaluated at all', () => {
         const empty: NutritionAggregate = { items: [], failures: [], totals: { mass_g: 0, macros: times(MACROS, 0) } };
-        const plan: MacrosOutput = { kind: 'plan', aggregate: empty, days: 1, people: 1, missingRecipes: ['Does Not Exist'] };
+        const plan: MacrosOutput = { kind: 'plan', aggregate: empty, days: 1, people: 1, missingRecipes: ['Does Not Exist'], noServings: [] };
         assert.strictEqual(computeMacros(plan, { basis: 'serving', servings: undefined, scale: 1 }).withheld, 'missingRecipes');
+    });
+
+    it('withholds a plan whose recipes have no servings, after missing recipes and before poor matches', () => {
+        const plan = (missingRecipes: string[], agg = aggregate()): MacrosOutput => ({ kind: 'plan', aggregate: agg, days: 1, people: 2, missingRecipes, noServings: ['Soup'] });
+        const options = { basis: 'serving' as const, servings: undefined, scale: 1 };
+        const result = computeMacros(plan([]), options);
+        assert.deepStrictEqual([result.withheld, result.noServings, result.figures], ['noServings', ['Soup'], undefined]);
+        assert.strictEqual(computeMacros(plan(['Curry']), options).withheld, 'missingRecipes');
+        assert.strictEqual(computeMacros(plan([], aggregate(MACROS, 900, ['a', 'b', 'c'])), options).withheld, 'noServings');
     });
 
     it('withholds figures when there is nothing to evaluate', () => {

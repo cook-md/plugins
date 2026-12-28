@@ -9,8 +9,8 @@ export type Portion =
     | { kind: '100g' }
     | { kind: 'day'; people: number; days: number };
 
-/** Why no figures are shown: nothing to evaluate, too few matches, a plan recipe missing, or no weight for per-100 g. */
-export type WithheldReason = 'noData' | 'unmatched' | 'missingRecipes' | 'notWeighed';
+/** Why no figures are shown: nothing to evaluate, too few matches, a plan recipe missing or without servings, or no weight for per-100 g. */
+export type WithheldReason = 'noData' | 'unmatched' | 'missingRecipes' | 'noServings' | 'notWeighed';
 
 /** Rounded figures: grams to whole numbers, kcal to the nearest 10. */
 export type MacroFigures = NutritionMacros;
@@ -31,6 +31,8 @@ export interface MacrosResult {
     shares?: EnergyShares;
     match: MatchSummary;
     missingRecipes: string[];
+    /** Plan recipes asked for by servings that have no `servings:`. */
+    noServings: string[];
 }
 
 export interface MacrosOptions {
@@ -101,19 +103,22 @@ export function computeMacros(output: MacrosOutput, options: MacrosOptions): Mac
     const portion = portionFor(output, options);
     const match = summarizeMatch(output.aggregate);
     const missingRecipes = output.kind === 'plan' ? output.missingRecipes : [];
+    const noServings = output.kind === 'plan' ? output.noServings : [];
     const totals = output.aggregate.totals;
     let withheld: WithheldReason | undefined;
     if (missingRecipes.length > 0) {
         withheld = 'missingRecipes';
     } else if (match.total === 0) {
         withheld = 'noData';
+    } else if (noServings.length > 0) {
+        withheld = 'noServings';
     } else if (!isConfident(match)) {
         withheld = 'unmatched';
     } else if (portion.kind === '100g' && !(totals.mass_g > 0)) {
         withheld = 'notWeighed';
     }
     if (withheld) {
-        return { portion, withheld, match, missingRecipes };
+        return { portion, withheld, match, missingRecipes, noServings };
     }
     const divisor = divisorFor(portion, totals.mass_g);
     const m = totals.macros;
@@ -126,5 +131,5 @@ export function computeMacros(output: MacrosOutput, options: MacrosOptions): Mac
         sugar_g: roundGrams(m.sugar_g / divisor),
         sat_fat_g: roundGrams(m.sat_fat_g / divisor),
     };
-    return { portion, figures, shares: energyShares(m), match, missingRecipes };
+    return { portion, figures, shares: energyShares(m), match, missingRecipes, noServings };
 }

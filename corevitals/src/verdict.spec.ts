@@ -7,7 +7,7 @@ function row(overrides: Partial<VitalsRow>): VitalsRow {
 }
 
 function output(overrides: Partial<VitalsOutput>): VitalsOutput {
-    return { kind: 'plan', days: 2, people: 2, standard: 'fda', tol: 20, rows: [], matched: 18, total: 20, unmatched: ['saffron'], missingRecipes: [], confidence: 'partial', ...overrides };
+    return { kind: 'plan', days: 2, people: 2, standard: 'fda', tol: 20, rows: [], matched: 18, total: 20, unmatched: ['saffron'], missingRecipes: [], noServings: [], confidence: 'partial', ...overrides };
 }
 
 const CONTEXT = { mealsPerDay: 3, servingsKnown: true };
@@ -41,9 +41,16 @@ describe('evaluate', () => {
     });
 
     it('withholds for missing recipes, no data and no counted checks', () => {
-        assert.strictEqual(evaluate(output({ rows: [row({ ok: true })], missingRecipes: ['Pesto'] }), CONTEXT).withheld, 'missingRecipes');
+        assert.strictEqual(evaluate(output({ rows: [row({ ok: true })], missingRecipes: ['Pesto'], noServings: [] }), CONTEXT).withheld, 'missingRecipes');
         assert.strictEqual(evaluate(output({ rows: [row({ ok: true })], matched: 0, total: 0 }), CONTEXT).withheld, 'noData');
         assert.strictEqual(evaluate(output({ rows: [row({ skipped: true })] }), CONTEXT).withheld, 'noChecks');
+    });
+
+    it('withholds a plan whose recipes have no servings, after missing recipes and before poor matches', () => {
+        const verdict = evaluate(output({ rows: [row({ ok: true })], noServings: ['Soup'] }), CONTEXT);
+        assert.deepStrictEqual([verdict.withheld, verdict.noServings], ['noServings', ['Soup']]);
+        assert.strictEqual(evaluate(output({ noServings: ['Soup'], missingRecipes: ['Pesto'] }), CONTEXT).withheld, 'missingRecipes');
+        assert.strictEqual(evaluate(output({ noServings: ['Soup'], matched: 1, total: 10 }), CONTEXT).withheld, 'noServings');
     });
 
     it('maps the service confidence to High / Medium / Low', () => {
@@ -61,7 +68,7 @@ describe('evaluate', () => {
     });
 
     it('prefers noData over missingRecipes and missingRecipes over unmatched', () => {
-        assert.strictEqual(evaluate(output({ matched: 0, total: 0, missingRecipes: ['x'] }), CONTEXT).withheld, 'noData');
-        assert.strictEqual(evaluate(output({ matched: 1, total: 10, missingRecipes: ['x'] }), CONTEXT).withheld, 'missingRecipes');
+        assert.strictEqual(evaluate(output({ matched: 0, total: 0, missingRecipes: ['x'], noServings: [] }), CONTEXT).withheld, 'noData');
+        assert.strictEqual(evaluate(output({ matched: 1, total: 10, missingRecipes: ['x'], noServings: [] }), CONTEXT).withheld, 'missingRecipes');
     });
 });

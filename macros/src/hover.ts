@@ -42,6 +42,7 @@ function withheldLine(result: MacrosResult, reason: WithheldReason): string {
     switch (reason) {
         case 'unmatched': return `Only ${result.match.matched} of ${result.match.total} ingredients matched the nutrition database, so the figures would be misleading.`;
         case 'missingRecipes': return `Missing recipes, so the totals would undercount: ${formatNames(result.missingRecipes)}`;
+        case 'noServings': return `These recipes have no \`servings:\`, so each serving counts as the whole recipe: ${formatNames(result.noServings)}. Add \`servings:\` to them.`;
         case 'noData': return result.portion.kind === 'day' ? 'This plan has no recipes that could be evaluated.' : 'This recipe has no ingredients that could be evaluated.';
         case 'notWeighed': return "Ingredient weights are missing, so the figures can't be shown per 100 g.";
         default: {
@@ -60,7 +61,7 @@ export function hoverMarkdown(result: MacrosResult): string {
     const blocks: string[] = [];
     const { figures, shares } = result;
     if (result.withheld || !figures) {
-        blocks.push('**Macros** · not enough data', basisLine(result.portion), withheldLine(result, result.withheld ?? 'noData'));
+        blocks.push(result.withheld === 'noServings' ? '**Macros** · not known' : '**Macros** · not enough data', basisLine(result.portion), withheldLine(result, result.withheld ?? 'noData'));
     } else {
         blocks.push('**Macros**', basisLine(result.portion));
         blocks.push([

@@ -7,7 +7,7 @@ const OK: MacrosResult = {
     figures: { kcal: 520, protein_g: 38, fat_g: 14, carb_g: 52, fiber_g: 6, sugar_g: 9, sat_fat_g: 4 },
     shares: { protein: 31, carb: 43, fat: 26 },
     match: { matched: 9, total: 10, unmatched: ['salt'] },
-    missingRecipes: [],
+    missingRecipes: [], noServings: [],
 };
 
 describe('basisLine', () => {
@@ -47,7 +47,7 @@ describe('hoverMarkdown', () => {
     it('says why figures are withheld and escapes unmatched names', () => {
         const text = hoverMarkdown({
             portion: { kind: 'serving', servings: 4 }, withheld: 'unmatched',
-            match: { matched: 2, total: 5, unmatched: ['# heading', '[x](https://evil)', 'ghee'] }, missingRecipes: [],
+            match: { matched: 2, total: 5, unmatched: ['# heading', '[x](https://evil)', 'ghee'] }, missingRecipes: [], noServings: [],
         });
         assert.ok(text.startsWith('**Macros** · not enough data\n\nPer serving (4 servings)\n\nOnly 2 of 5 ingredients matched'));
         assert.ok(text.includes('Not matched: \\# heading, \\[x\\]\\(https\\://evil\\), ghee'));
@@ -58,9 +58,18 @@ describe('hoverMarkdown', () => {
     it('lists missing plan recipes', () => {
         const text = hoverMarkdown({
             portion: { kind: 'day', people: 2, days: 7 }, withheld: 'missingRecipes',
-            match: { matched: 10, total: 10, unmatched: [] }, missingRecipes: ['Curry'],
+            match: { matched: 10, total: 10, unmatched: [] }, missingRecipes: ['Curry'], noServings: [],
         });
         assert.ok(text.includes('Missing recipes, so the totals would undercount: Curry'));
+    });
+
+    it('names the plan recipes without servings and says how to fix them', () => {
+        const text = hoverMarkdown({
+            portion: { kind: 'day', people: 2, days: 7 }, withheld: 'noServings',
+            match: { matched: 10, total: 10, unmatched: [] }, missingRecipes: [], noServings: ['Soup [x]'],
+        });
+        assert.ok(text.startsWith('**Macros** · not known\n\nPer person per day'), text);
+        assert.ok(text.includes('These recipes have no `servings:`, so each serving counts as the whole recipe: Soup \\[x\\]. Add `servings:` to them.'), text);
     });
 
     it('stays under the editor limit with a huge unmatched list', () => {
